@@ -30,8 +30,11 @@ env:
 jobs:
   push:
     runs-on: ubuntu-latest
+    environment: production
     permissions:
+      contents: read
       packages: read
+      id-token: write
     steps:
       - name: Install AWS Client
         run: |
@@ -43,11 +46,11 @@ jobs:
           sudo mv "lightsailctl" "/usr/local/bin/lightsailctl"
           sudo chmod +x /usr/local/bin/lightsailctl
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-region: ${{ env.AWS_REGION }}
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ secrets.AWS_LIGHTSAIL_DEPLOY_ROLE_ARN }}
+          role-session-name: valhalla-with-data-${{ github.run_id }}
       - name: Log into registry ${{ env.REGISTRY }}
         uses: docker/login-action@343f7c4344506bcbf9b4de18042ae17996df046d # v3.0.0
         with:
